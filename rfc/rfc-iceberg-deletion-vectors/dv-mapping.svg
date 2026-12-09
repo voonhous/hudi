@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="800" viewBox="0 0 1260 800" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5568"/>
+    </marker>
+    <style>
+      .title { font-size: 20px; font-weight: bold; fill: #1a202c; }
+      .sub { font-size: 13px; fill: #4a5568; }
+      .ph { font-size: 15px; font-weight: bold; fill: #1a202c; }
+      .h { font-size: 13px; font-weight: bold; fill: #1a202c; }
+      .t { font-size: 12px; fill: #2d3748; }
+      .cap { font-size: 12px; fill: #4a5568; }
+      .mono { font-size: 12px; fill: #2d3748; font-family: Menlo, Consolas, monospace; }
+      .panel { fill: #ffffff; stroke: #a0aec0; }
+      .puffin { fill: #faf5ff; stroke: #6b46c1; }
+      .blob { fill: #ffffff; stroke: #6b46c1; }
+      .data { fill: #ebf4ff; stroke: #2b6cb0; }
+      .fg { fill: none; stroke: #2b6cb0; stroke-dasharray: 5 4; }
+      .old { fill: #edf2f7; stroke: #a0aec0; }
+      .partial { fill: #fffaf0; stroke: #c05621; }
+      .link { stroke: #4a5568; stroke-width: 1.6; fill: none; }
+    </style>
+  </defs>
+
+  <text x="20" y="34" class="title">How Iceberg deletion vectors map to Hudi files</text>
+  <text x="20" y="56" class="sub">Each DV belongs to exactly one data file, but Puffin files, snapshots, file groups and write tasks do not line up with data files one to one.</text>
+
+  <!-- (a) many DVs per Puffin file -->
+  <rect x="20" y="74" width="600" height="330" rx="8" class="panel"/>
+  <text x="36" y="100" class="ph">(a) One Puffin file holds DVs for many data files</text>
+  <rect x="40" y="122" width="230" height="200" rx="6" class="puffin"/>
+  <text x="54" y="144" class="h">dv-0042.puffin</text>
+  <rect x="54" y="160" width="202" height="40" rx="4" class="blob"/><text x="64" y="184" class="mono">blob 1: off 4, len 40</text>
+  <rect x="54" y="210" width="202" height="40" rx="4" class="blob"/><text x="64" y="234" class="mono">blob 2: off 44, len 36</text>
+  <rect x="54" y="260" width="202" height="40" rx="4" class="blob"/><text x="64" y="284" class="mono">blob 3: off 80, len 52</text>
+  <rect x="360" y="160" width="240" height="40" rx="4" class="data"/><text x="372" y="184" class="mono">p1/fgA_..._c1.parquet</text>
+  <rect x="360" y="210" width="240" height="40" rx="4" class="data"/><text x="372" y="234" class="mono">p1/fgB_..._c1.parquet</text>
+  <rect x="360" y="260" width="240" height="40" rx="4" class="data"/><text x="372" y="284" class="mono">p2/fgC_..._c3.parquet</text>
+  <g class="link" marker-end="url(#arrow)">
+    <line x1="256" y1="180" x2="358" y2="180"/>
+    <line x1="256" y1="230" x2="358" y2="230"/>
+    <line x1="256" y1="280" x2="358" y2="280"/>
+  </g>
+  <text x="36" y="356" class="cap">A DeletionVectorRef is (Puffin path, offset, length, data file), so the</text>
+  <text x="36" y="374" class="cap">blobs can span file groups and partitions. Hudi must never treat a Puffin</text>
+  <text x="36" y="392" class="cap">file like a log file, which belongs to one file group.</text>
+
+  <!-- (b) DV replaced per snapshot -->
+  <rect x="640" y="74" width="600" height="330" rx="8" class="panel"/>
+  <text x="656" y="100" class="ph">(b) A data file has at most one DV per snapshot</text>
+  <rect x="660" y="120" width="560" height="34" rx="4" class="data"/><text x="672" y="142" class="mono">p1/fgA_..._c1.parquet (rows 0..99)</text>
+  <text x="690" y="184" class="h">snapshot S1</text>
+  <text x="870" y="184" class="h">snapshot S2</text>
+  <text x="1050" y="184" class="h">snapshot S3</text>
+  <rect x="670" y="198" width="150" height="56" rx="4" class="old"/><text x="684" y="230" class="t">no DV</text>
+  <rect x="850" y="198" width="160" height="56" rx="4" class="old"/><text x="862" y="220" class="mono">DV v1 {3, 7}</text><text x="862" y="240" class="t">in dv-0040.puffin</text>
+  <rect x="1030" y="198" width="180" height="56" rx="4" class="puffin"/><text x="1042" y="220" class="mono">DV v2 {3, 7, 12}</text><text x="1042" y="240" class="t">in dv-0042.puffin</text>
+  <g class="link" marker-end="url(#arrow)">
+    <line x1="820" y1="226" x2="848" y2="226"/>
+    <line x1="1010" y1="226" x2="1028" y2="226"/>
+  </g>
+  <text x="1030" y="276" class="t">commit removes v1, adds v2</text>
+  <text x="656" y="320" class="cap">Every write ORs its positions into the previous DV and replaces it.</text>
+  <text x="656" y="338" class="cap">Old Puffin files stay while older snapshots reference them, so time</text>
+  <text x="656" y="356" class="cap">travel to S2 must read v1. Two writers replacing the same DV is a</text>
+  <text x="656" y="374" class="cap">conflict that the commit has to detect, or a delete is lost.</text>
+
+  <!-- (c) DV binds to base file -->
+  <rect x="20" y="420" width="600" height="330" rx="8" class="panel"/>
+  <text x="36" y="446" class="ph">(c) A DV binds to a base file, not to a file group</text>
+  <rect x="40" y="462" width="560" height="150" rx="6" class="fg"/>
+  <text x="54" y="482" class="h">file group A</text>
+  <rect x="54" y="496" width="230" height="40" rx="4" class="data"/><text x="66" y="520" class="mono">fgA_..._c1.parquet</text>
+  <rect x="54" y="548" width="230" height="40" rx="4" class="puffin"/><text x="66" y="572" class="mono">DV {3, 7}</text>
+  <rect x="356" y="496" width="230" height="40" rx="4" class="data"/><text x="368" y="520" class="mono">fgA_..._c5.parquet</text>
+  <rect x="356" y="548" width="230" height="40" rx="4" class="old"/><text x="368" y="572" class="t">no DV</text>
+  <g class="link" marker-end="url(#arrow)">
+    <line x1="284" y1="516" x2="354" y2="516"/>
+  </g>
+  <text x="290" y="508" class="t">compact</text>
+  <text x="36" y="644" class="cap">Compaction drops rows 3 and 7, so every later row moves to a new</text>
+  <text x="36" y="662" class="cap">position. A DV keyed by file group, or carried across a compaction,</text>
+  <text x="36" y="680" class="cap">would delete the wrong rows. That is also why deletes against a file</text>
+  <text x="36" y="698" class="cap">group with a pending compaction stay refused for now.</text>
+
+  <!-- (d) partial DVs in one commit -->
+  <rect x="640" y="420" width="600" height="330" rx="8" class="panel"/>
+  <text x="656" y="446" class="ph">(d) One commit can produce several partial DVs for one file</text>
+  <rect x="660" y="472" width="190" height="44" rx="4" class="partial"/><text x="672" y="490" class="t">flush 1 (mini-batch)</text><text x="672" y="508" class="mono">fgA: {3}</text>
+  <rect x="660" y="532" width="190" height="44" rx="4" class="partial"/><text x="672" y="550" class="t">flush 2 (mini-batch)</text><text x="672" y="568" class="mono">fgA: {9}</text>
+  <rect x="900" y="500" width="150" height="48" rx="4" class="partial"/><text x="912" y="520" class="h">commit merges</text><text x="912" y="538" class="mono">{3} OR {9}</text>
+  <rect x="1080" y="500" width="140" height="48" rx="4" class="puffin"/><text x="1092" y="520" class="t">one DV for fgA</text><text x="1092" y="538" class="mono">{3, 9}</text>
+  <g class="link" marker-end="url(#arrow)">
+    <line x1="850" y1="494" x2="898" y2="516"/>
+    <line x1="850" y1="554" x2="898" y2="532"/>
+    <line x1="1050" y1="524" x2="1078" y2="524"/>
+  </g>
+  <text x="656" y="644" class="cap">Flink appends to a file group in mini-batches within one instant,</text>
+  <text x="656" y="662" class="cap">but Iceberg allows only one DV per data file in a snapshot. A handle</text>
+  <text x="656" y="680" class="cap">keeps one bitmap per data file and writes it once; partial DVs from</text>
+  <text x="656" y="698" class="cap">separate handles of the same commit are merged before committing.</text>
+
+  <text x="20" y="782" class="sub">Not supported: Iceberg v2 position delete files and equality deletes, which only non-Hudi writers would add. Hudi refuses them with a clear error.</text>
+</svg>
