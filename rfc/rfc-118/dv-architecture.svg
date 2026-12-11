@@ -21,8 +21,8 @@
     </style>
   </defs>
 
-  <text x="20" y="34" class="title">Deletion vectors as a Hudi core abstraction (Iceberg table format)</text>
-  <text x="20" y="56" class="sub">Hudi core only knows the service provider interface (SPI) in the middle column. Everything Iceberg-specific stays in the XTable plugin, which implements it.</text>
+  <text x="20" y="34" class="title">Deletion vectors through the pluggable table format interface</text>
+  <text x="20" y="56" class="sub">Hudi core only knows the service provider interface (SPI) in the middle column. Everything format-specific stays in the table format implementation.</text>
 
   <!-- column frames -->
   <rect x="20" y="72" width="455" height="520" rx="8" fill="#ffffff" stroke="#a0aec0"/>
@@ -31,26 +31,26 @@
 
   <rect x="490" y="72" width="300" height="520" rx="8" fill="#faf5ff" stroke="#6b46c1" stroke-dasharray="6 4"/>
   <text x="506" y="96" class="col">DeletionVectorSupport SPI</text>
-  <text x="506" y="113" class="colsub">new, in hudi-common, no Iceberg dependency</text>
+  <text x="506" y="113" class="colsub">new, in hudi-common, no table format dependency</text>
 
   <rect x="805" y="72" width="435" height="520" rx="8" fill="#ffffff" stroke="#a0aec0"/>
-  <text x="821" y="96" class="col">XTable Iceberg plugin</text>
-  <text x="821" y="113" class="colsub">IcebergTableFormat implements the SPI</text>
+  <text x="821" y="96" class="col">Table format implementation</text>
+  <text x="821" y="113" class="colsub">a HoodieTableFormat that implements the SPI</text>
 
   <!-- row 1: resolve -->
   <rect x="35" y="126" width="425" height="80" rx="6" class="read"/>
   <rect x="35" y="126" width="54" height="20" rx="4" fill="#2b6cb0"/><text x="45" y="140" class="tag">READ</text>
-  <text x="100" y="142" class="h">File system view</text>
-  <text x="50" y="166" class="t">FileSlice = base file + DeletionVectorRef + log files</text>
-  <text x="50" y="184" class="t">built for an instant, so time travel gets that snapshot's DV</text>
+  <text x="100" y="142" class="h">Caller: file index, writer, table services</text>
+  <text x="50" y="166" class="t">resolves at its own instant; refs go on its FileSlice</text>
+  <text x="50" y="184" class="t">copies and splits, never into the file system view</text>
   <rect x="505" y="126" width="270" height="80" rx="6" class="spi"/>
   <text x="517" y="148" class="mono">resolve(partition,</text>
   <text x="517" y="166" class="mono">        baseFiles, instant)</text>
   <text x="517" y="190" class="t">returns base file to DeletionVectorRef</text>
   <rect x="820" y="126" width="405" height="80" rx="6" class="read"/>
-  <text x="835" y="148" class="h">Resolve from the Iceberg snapshot</text>
-  <text x="835" y="170" class="t">map the instant to its snapshot, scan the manifests;</text>
-  <text x="835" y="188" class="t">FileScanTask.deletes() holds at most one DV per data file</text>
+  <text x="835" y="148" class="h">Resolve from the format state</text>
+  <text x="835" y="170" class="t">map the instant to a format state, read its metadata;</text>
+  <text x="835" y="188" class="t">at most one DV per data file in a state</text>
 
   <!-- row 2: read -->
   <rect x="35" y="218" width="425" height="80" rx="6" class="read"/>
@@ -63,9 +63,9 @@
   <text x="517" y="264" class="t">returns DeletedPositions</text>
   <text x="517" y="282" class="t">(isDeleted, forEach, cardinality)</text>
   <rect x="820" y="218" width="405" height="80" rx="6" class="read"/>
-  <text x="835" y="240" class="h">Read one blob</text>
-  <text x="835" y="262" class="t">read ref.length bytes at ref.offset of the Puffin file,</text>
-  <text x="835" y="280" class="t">deserialize as PositionDeleteIndex; no manifest access</text>
+  <text x="835" y="240" class="h">Read one DV</text>
+  <text x="835" y="262" class="t">read ref.length bytes at ref.offset of the DV file,</text>
+  <text x="835" y="280" class="t">decode in the format's encoding; no metadata access</text>
 
   <!-- row 3: write -->
   <rect x="35" y="310" width="425" height="80" rx="6" class="write"/>
@@ -74,41 +74,41 @@
   <text x="50" y="350" class="t">chosen by AppendHandleFactory; writeDelete() takes the base</text>
   <text x="50" y="368" class="t">file and row position of the record; writes no delete block</text>
   <rect x="505" y="310" width="270" height="80" rx="6" class="spi"/>
-  <text x="517" y="332" class="mono">newWriter(instant, partition)</text>
+  <text x="517" y="332" class="mono">newWriter(dvFile)</text>
   <text x="517" y="352" class="mono">  .delete(dataFile, pos)</text>
   <text x="517" y="372" class="mono">  .close() returns refs</text>
   <rect x="820" y="310" width="405" height="80" rx="6" class="write"/>
-  <text x="835" y="332" class="h">Write Puffin</text>
-  <text x="835" y="354" class="t">BaseDVFileWriter ORs new positions into the previous DV;</text>
-  <text x="835" y="372" class="t">one Puffin file per handle, plus a Hudi marker for rollback</text>
+  <text x="835" y="332" class="h">Write DV file</text>
+  <text x="835" y="354" class="t">ORs new positions into the previous DV;</text>
+  <text x="835" y="372" class="t">one DV file per handle, in the instant's hidden directory</text>
 
   <!-- row 4: commit -->
   <rect x="35" y="402" width="425" height="80" rx="6" class="write"/>
   <rect x="35" y="402" width="58" height="20" rx="4" fill="#c05621"/><text x="45" y="416" class="tag">WRITE</text>
   <text x="104" y="418" class="h">Commit (driver)</text>
-  <text x="50" y="442" class="t">write stats carry the new and replaced DV refs; partial DVs</text>
-  <text x="50" y="460" class="t">for one data file are merged; Hudi's conflict check covers file groups</text>
+  <text x="50" y="442" class="t">DV refs travel in memory, never in commit metadata; two DVs</text>
+  <text x="50" y="460" class="t">for one data file fail the commit; the format validates from stateId</text>
   <rect x="505" y="402" width="270" height="80" rx="6" class="spi"/>
   <text x="517" y="424" class="mono">HoodieTableFormat.commit(...)</text>
   <text x="517" y="448" class="t">existing hook</text>
   <rect x="820" y="402" width="405" height="80" rx="6" class="write"/>
-  <text x="835" y="424" class="h">Iceberg RowDelta</text>
-  <text x="835" y="446" class="t">removeDeletes(old DV), addDeletes(new DV), addRows(inserts);</text>
-  <text x="835" y="464" class="t">validate from the snapshot the writer read, not the latest</text>
+  <text x="835" y="424" class="h">Format commit</text>
+  <text x="835" y="446" class="t">replace old DVs with new ones, add new data files;</text>
+  <text x="835" y="464" class="t">reject if anything changed since stateId</text>
 
   <!-- row 5: maintain -->
   <rect x="35" y="494" width="425" height="84" rx="6" class="maint"/>
   <rect x="35" y="494" width="82" height="20" rx="4" fill="#2f855a"/><text x="45" y="508" class="tag">MAINTAIN</text>
   <text x="128" y="510" class="h">Table services and metadata table indexes</text>
   <text x="50" y="534" class="t">compaction plans on DVs too; compaction, clustering and</text>
-  <text x="50" y="552" class="t">index updates read through the file group reader; plans carry refs</text>
+  <text x="50" y="552" class="t">index updates read through the file group reader; execution resolves</text>
   <rect x="505" y="494" width="270" height="84" rx="6" class="spi"/>
   <text x="517" y="516" class="mono">rollback(...), archive(...)</text>
   <text x="517" y="540" class="t">existing hooks, plus resolve and read</text>
   <rect x="820" y="494" width="405" height="84" rx="6" class="maint"/>
-  <text x="835" y="516" class="h">Lifecycle of Puffin files</text>
-  <text x="835" y="538" class="t">rollback deletes the failed instant's Puffin files;</text>
-  <text x="835" y="556" class="t">old Puffin files go when Iceberg expires their snapshots</text>
+  <text x="835" y="516" class="h">Lifecycle of DV files</text>
+  <text x="835" y="538" class="t">rollback deletes the failed instant's DV directory;</text>
+  <text x="835" y="556" class="t">old DV files go when the format stops referencing them</text>
 
   <!-- calls across columns -->
   <g class="link" marker-end="url(#arrow)">
@@ -123,16 +123,16 @@
   <text x="20" y="626" class="col">Storage</text>
   <rect x="20" y="640" width="290" height="70" rx="6" class="store"/>
   <text x="34" y="664" class="h">Parquet data files</text>
-  <text x="34" y="686" class="t">Hudi base files = Iceberg data files</text>
+  <text x="34" y="686" class="t">Hudi base files = the format's data files</text>
   <rect x="330" y="640" width="290" height="70" rx="6" class="store"/>
   <text x="344" y="664" class="h">Hudi timeline (.hoodie)</text>
-  <text x="344" y="686" class="t">commit metadata lists the DV refs</text>
+  <text x="344" y="686" class="t">commit metadata holds no DV refs</text>
   <rect x="640" y="640" width="290" height="70" rx="6" class="store"/>
-  <text x="654" y="664" class="h">Puffin files</text>
-  <text x="654" y="686" class="t">deletion-vector-v1 blobs, many per file</text>
+  <text x="654" y="664" class="h">DV files</text>
+  <text x="654" y="686" class="t">many DVs per file</text>
   <rect x="950" y="640" width="290" height="70" rx="6" class="store"/>
-  <text x="964" y="664" class="h">Iceberg metadata</text>
-  <text x="964" y="686" class="t">snapshots and manifests point at DVs</text>
+  <text x="964" y="664" class="h">Table format metadata</text>
+  <text x="964" y="686" class="t">each state points at its DVs</text>
   <g class="link" marker-end="url(#arrow)">
     <line x1="165" y1="592" x2="165" y2="638"/>
     <line x1="420" y1="592" x2="420" y2="638"/>

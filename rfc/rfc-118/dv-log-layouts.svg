@@ -52,8 +52,8 @@
   <text x="58" y="376" class="g">... later commits append more blocks</text>
 
   <rect x="36" y="420" width="363" height="50" rx="5" class="copy"/>
-  <text x="48" y="440" class="mono">dv-0041.puffin: {3, 7}</text>
-  <text x="48" y="458" class="t">second copy, written by the XTable plugin at commit</text>
+  <text x="48" y="440" class="mono">DV file: {3, 7}</text>
+  <text x="48" y="458" class="t">second copy, written by the table format at commit</text>
   <line x1="217" y1="396" x2="217" y2="418" class="link" marker-end="url(#arrow)"/>
 
   <text x="36" y="500" class="cap">A delete block is a section inside a log file,</text>
@@ -83,8 +83,8 @@
   <text x="448" y="384" class="g">The reader wraps .deletes.parquet as a delete block.</text>
 
   <rect x="448" y="420" width="363" height="50" rx="5" class="copy"/>
-  <text x="460" y="440" class="mono">dv-0041.puffin: {3, 7}</text>
-  <text x="460" y="458" class="t">second copy, written by the XTable plugin at commit</text>
+  <text x="460" y="440" class="mono">DV file: {3, 7}</text>
+  <text x="460" y="458" class="t">second copy, written by the table format at commit</text>
   <line x1="629" y1="338" x2="629" y2="352" class="link"/>
   <line x1="629" y1="394" x2="629" y2="418" class="link" marker-end="url(#arrow)"/>
 
@@ -95,23 +95,23 @@
   <!-- ============ column 3: this RFC ============ -->
   <rect x="844" y="74" width="396" height="500" rx="8" class="frame" stroke="#6b46c1" stroke-width="2"/>
   <text x="860" y="100" class="col">3. This RFC: deletion vector only</text>
-  <text x="860" y="118" class="colsub">Iceberg table format, with the feature on</text>
+  <text x="860" y="118" class="colsub">a table format with DVs, feature on</text>
 
   <rect x="860" y="134" width="364" height="46" rx="5" class="base"/>
   <text x="872" y="154" class="mono">fgA_..._c1.parquet</text>
-  <text x="872" y="171" class="t">base file = Iceberg data file</text>
+  <text x="872" y="171" class="t">base file = the format's data file</text>
 
   <rect x="860" y="196" width="364" height="50" rx="5" class="none"/>
   <text x="872" y="216" class="h">no log files</text>
   <text x="872" y="234" class="g">no .log, no .log.parquet, no .deletes.parquet</text>
 
   <rect x="860" y="258" width="364" height="80" rx="5" class="dv"/>
-  <text x="872" y="278" class="mono">dv-0042.puffin</text>
-  <text x="872" y="296" class="t">blob for fgA_..._c1.parquet: positions {3, 7}</text>
-  <text x="872" y="312" class="t">written by Hudi's append handle; one Puffin</text>
-  <text x="872" y="328" class="t">file can hold blobs for many file groups</text>
+  <text x="872" y="278" class="mono">dv-file-42</text>
+  <text x="872" y="296" class="t">DV for fgA_..._c1.parquet: positions {3, 7}</text>
+  <text x="872" y="312" class="t">written by Hudi's append handle; one DV</text>
+  <text x="872" y="328" class="t">file can hold DVs for many file groups</text>
 
-  <text x="860" y="366" class="g">found through Iceberg metadata, not by listing</text>
+  <text x="860" y="366" class="g">found through the format's metadata, not by listing</text>
   <text x="860" y="384" class="g">the partition like a log file</text>
 
   <rect x="860" y="420" width="364" height="50" rx="5" class="none"/>
@@ -123,10 +123,10 @@
   <text x="860" y="536" class="cap">back from log files.</text>
 
   <!-- footer -->
-  <text x="20" y="606" class="sub">On Iceberg-format tables an update is written as a delete plus an insert into a new base file, so the grey parts stay empty:</text>
+  <text x="20" y="606" class="sub">With updates as deletes and inserts (RFC-114), an update is a delete plus an insert into a new base file, so the grey parts stay empty:</text>
   <text x="20" y="624" class="sub">deletes are the only thing these tables keep in log files today, and the only thing this RFC moves.</text>
   <rect x="20" y="650" width="14" height="14" class="del"/><text x="40" y="662" class="t">deletes in a Hudi format</text>
-  <rect x="210" y="650" width="14" height="14" class="dv"/><text x="230" y="662" class="t">deletes as an Iceberg deletion vector</text>
-  <rect x="470" y="650" width="14" height="14" class="copy"/><text x="490" y="662" class="t">copy made by the XTable plugin today</text>
-  <rect x="730" y="650" width="14" height="14" class="other"/><text x="750" y="662" class="t">not deletes; unused on Iceberg-format tables</text>
+  <rect x="210" y="650" width="14" height="14" class="dv"/><text x="230" y="662" class="t">deletes as a table format deletion vector</text>
+  <rect x="470" y="650" width="14" height="14" class="copy"/><text x="490" y="662" class="t">copy made by the table format today</text>
+  <rect x="730" y="650" width="14" height="14" class="other"/><text x="750" y="662" class="t">not deletes; unused in this write mode</text>
 </svg>
