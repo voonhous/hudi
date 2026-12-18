@@ -41,7 +41,7 @@
     <line x1="256" y1="230" x2="358" y2="230"/>
     <line x1="256" y1="280" x2="358" y2="280"/>
   </g>
-  <text x="36" y="356" class="cap">A DeletionVectorRef is (DV file, offset, length, data file), so the</text>
+  <text x="36" y="356" class="cap">A DeletionVectorRef is an opaque pointer to one DV in a DV file, so</text>
   <text x="36" y="374" class="cap">DVs can span file groups and partitions. Hudi must never treat a DV</text>
   <text x="36" y="392" class="cap">file like a log file, which belongs to one file group.</text>
 

@@ -31,7 +31,7 @@
 
   <rect x="490" y="72" width="300" height="520" rx="8" fill="#faf5ff" stroke="#6b46c1" stroke-dasharray="6 4"/>
   <text x="506" y="96" class="col">DeletionVectorSupport SPI</text>
-  <text x="506" y="113" class="colsub">new, in hudi-common, no table format dependency</text>
+  <text x="506" y="113" class="colsub">in the HoodieTableFormat layer, format-agnostic</text>
 
   <rect x="805" y="72" width="435" height="520" rx="8" fill="#ffffff" stroke="#a0aec0"/>
   <text x="821" y="96" class="col">Table format implementation</text>
@@ -46,7 +46,7 @@
   <rect x="505" y="126" width="270" height="80" rx="6" class="spi"/>
   <text x="517" y="148" class="mono">resolve(partition,</text>
   <text x="517" y="166" class="mono">        baseFiles, instant)</text>
-  <text x="517" y="190" class="t">returns base file to DeletionVectorRef</text>
+  <text x="517" y="190" class="t">returns an opaque ref for every base file</text>
   <rect x="820" y="126" width="405" height="80" rx="6" class="read"/>
   <text x="835" y="148" class="h">Resolve from the format state</text>
   <text x="835" y="170" class="t">map the instant to a format state, read its metadata;</text>
@@ -64,7 +64,7 @@
   <text x="517" y="282" class="t">(isDeleted, forEach, cardinality)</text>
   <rect x="820" y="218" width="405" height="80" rx="6" class="read"/>
   <text x="835" y="240" class="h">Read one DV</text>
-  <text x="835" y="262" class="t">read ref.length bytes at ref.offset of the DV file,</text>
+  <text x="835" y="262" class="t">read the DV that the opaque ref points at,</text>
   <text x="835" y="280" class="t">decode in the format's encoding; no metadata access</text>
 
   <!-- row 3: write -->
@@ -76,7 +76,7 @@
   <rect x="505" y="310" width="270" height="80" rx="6" class="spi"/>
   <text x="517" y="332" class="mono">newWriter(dvFile)</text>
   <text x="517" y="352" class="mono">  .delete(dataFile, pos)</text>
-  <text x="517" y="372" class="mono">  .close() returns refs</text>
+  <text x="517" y="372" class="mono">  .result() returns refs</text>
   <rect x="820" y="310" width="405" height="80" rx="6" class="write"/>
   <text x="835" y="332" class="h">Write DV file</text>
   <text x="835" y="354" class="t">ORs new positions into the previous DV;</text>
